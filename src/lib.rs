@@ -1,7 +1,7 @@
 use std::cmp::min;
 
 use cursive::{Rect, View, XY, theme::ColorStyle};
-use syntect::{easy::HighlightLines, highlighting::{Style, ThemeSet}, parsing::SyntaxSet, util::{LinesWithEndings, as_24_bit_terminal_escaped}};
+use syntect::{easy::HighlightLines, highlighting::{Style, ThemeSet}, parsing::SyntaxSet};
 
 pub struct BatView {
     text: String,
@@ -24,12 +24,19 @@ fn syntect_color_to_cursive_color_type(in_color: &syntect::highlighting::Color) 
 
 fn longest_line(text: &str) -> usize {
     let mut largest_line_len = 0;
-    for (i, line) in text.lines().enumerate() {
+    for line in text.lines() {
         if line.len() > largest_line_len {
             largest_line_len = line.len();
         }
     }
     largest_line_len
+}
+
+fn syntect_style_to_cursive_colorstyle(style: Style) -> ColorStyle {
+    ColorStyle {
+        front: syntect_color_to_cursive_color_type(&style.foreground),
+        back: syntect_color_to_cursive_color_type(&style.background)
+    }
 }
 
 impl View for BatView {
@@ -65,8 +72,6 @@ impl View for BatView {
                 });
                 j += hi_line.len();
             }
-            // let escaped = as_24_bit_terminal_escaped(&ranges[..], true);
-            // printer.print(XY::new(0, i), &line.trim_end());
         }
     }
     fn required_size(&mut self, constraint: cursive::Vec2) -> cursive::Vec2 {
@@ -77,10 +82,3 @@ impl View for BatView {
     }
 }
 
-fn syntect_style_to_cursive_colorstyle(style: Style) -> ColorStyle {
-    let style = ColorStyle {
-        front: syntect_color_to_cursive_color_type(&style.foreground),
-        back: syntect_color_to_cursive_color_type(&style.background)
-    };
-    style
-}

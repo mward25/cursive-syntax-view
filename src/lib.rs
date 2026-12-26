@@ -7,10 +7,6 @@ use syntect::{
 
 pub struct SyntaxView {
     text: String,
-    // extension: String,
-    // theme: String,
-    // ps: SyntaxSet,
-    // ts: ThemeSet,
     lines: Vec<Vec<(Style, String)>>,
     background_style: Style,
 }
@@ -43,10 +39,6 @@ impl SyntaxView {
         let background_style = h.highlight_line(" ", &ps).unwrap()[0].0;
         SyntaxView {
             text,
-            // extension,
-            // theme: theme,
-            // ps,
-            // ts,
             lines,
             background_style,
         }

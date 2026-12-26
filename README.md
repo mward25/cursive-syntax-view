@@ -2,7 +2,7 @@
 
 ![Example showing code highlighting](example.png)
 
-Displays code with syntax highlighting!
+Displays code with syntax highlighting in cursive (the rust tui library)!
 
 Example:
 ```rust

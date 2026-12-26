@@ -1,6 +1,9 @@
 [package]
 name = "cursive-syntax-view"
+description="Displays code with syntax highlighting in cursive (the rust tui library)!"
 version = "0.1.0"
+readme="README.md"
+repository="https://github.com/mward25/cursive-syntax-view"
 edition = "2024"
 license = "MIT"
 

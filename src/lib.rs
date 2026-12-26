@@ -3,16 +3,16 @@ use std::cmp::min;
 use cursive::{Rect, View, XY, theme::ColorStyle};
 use syntect::{easy::HighlightLines, highlighting::{Style, ThemeSet}, parsing::SyntaxSet};
 
-pub struct BatView {
+pub struct SyntaxView {
     text: String,
     extension: String,
     theme: String
 }
 
-impl BatView {
-   pub fn new(text: String, extension: String, theme: Option<String>) -> BatView {
+impl SyntaxView {
+   pub fn new(text: String, extension: String, theme: Option<String>) -> SyntaxView {
         let theme = theme.unwrap_or("base16-ocean.dark".into());
-        BatView {
+        SyntaxView {
             text: text,
             extension: extension,
             theme: theme
@@ -44,7 +44,7 @@ fn syntect_style_to_cursive_colorstyle(style: Style) -> ColorStyle {
     }
 }
 
-impl View for BatView {
+impl View for SyntaxView {
     fn draw(&self, printer: &cursive::Printer) {
         let ps = SyntaxSet::load_defaults_newlines();
         let ts = ThemeSet::load_defaults();

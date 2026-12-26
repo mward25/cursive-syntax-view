@@ -1,12 +1,12 @@
-use cursive::{Cursive, CursiveExt, view::Resizable, views::TextView};
-use cursive_syntax_view::BatView;
+use cursive::{Cursive, CursiveExt, };
+use cursive_syntax_view::SyntaxView;
 
 fn main() {
     println!("Hello, world!");
     let mut siv = Cursive::new();
 
     // siv.add_layer(TextView::new("Hello World!\nPress q to quit."));
-    siv.add_layer(BatView::new("# Testing markdown
+    siv.add_layer(SyntaxView::new("# Testing markdown
 
  - List of bullets!
  - Another bullet

@@ -2,6 +2,7 @@
 name = "cursive-syntax-view"
 version = "0.1.0"
 edition = "2024"
+license = "MIT"
 
 [dependencies]
 cursive = "0.21.1"

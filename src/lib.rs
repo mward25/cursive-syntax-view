@@ -1,5 +1,3 @@
-use std::cmp::min;
-
 use cursive::{Rect, View, XY, theme::ColorStyle};
 use syntect::{
     easy::HighlightLines,
@@ -97,10 +95,7 @@ impl View for SyntaxView {
             }
         }
     }
-    fn required_size(&mut self, constraint: cursive::Vec2) -> cursive::Vec2 {
-        XY::new(
-            longest_line(&self.text),
-            self.text.lines().count(),
-        )
+    fn required_size(&mut self, _constraint: cursive::Vec2) -> cursive::Vec2 {
+        XY::new(longest_line(&self.text), self.text.lines().count())
     }
 }

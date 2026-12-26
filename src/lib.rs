@@ -13,7 +13,7 @@ pub struct SyntaxView {
     // ts: ThemeSet,
     largest_line: usize,
     lines: Vec<Vec<(Style, String)>>,
-    background_style: Style 
+    background_style: Style,
 }
 
 impl SyntaxView {
@@ -27,14 +27,15 @@ impl SyntaxView {
         let ts = ThemeSet::load_defaults();
         let theme = theme.unwrap_or("base16-ocean.dark".into());
 
-        let syntax: &syntect::parsing::SyntaxReference = ps.find_syntax_by_extension(&extension).unwrap();
+        let syntax: &syntect::parsing::SyntaxReference =
+            ps.find_syntax_by_extension(&extension).unwrap();
         let hi_theme: &syntect::highlighting::Theme = &ts.themes[&theme];
         let mut h = HighlightLines::new(syntax, hi_theme);
 
         let mut lines: Vec<Vec<(Style, String)>> = Vec::new();
         for line in text.lines() {
             let hi_line: Vec<(Style, &str)> = h.highlight_line(line, &ps).unwrap();
-            let mut final_hi:  Vec<(Style, String)> = vec![];
+            let mut final_hi: Vec<(Style, String)> = vec![];
             for line in hi_line {
                 final_hi.push((line.0, line.1.to_string()));
             }
@@ -50,7 +51,7 @@ impl SyntaxView {
             // ts,
             largest_line,
             lines,
-            background_style: background_style,
+            background_style,
         }
     }
 }

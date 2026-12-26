@@ -5,12 +5,17 @@ use syntect::{easy::HighlightLines, highlighting::{Style, ThemeSet}, parsing::Sy
 
 pub struct BatView {
     text: String,
+    extension: String,
+    theme: String
 }
 
 impl BatView {
-   pub fn new(text: String) -> BatView {
+   pub fn new(text: String, extension: String, theme: Option<String>) -> BatView {
+        let theme = theme.unwrap_or("base16-ocean.dark".into());
         BatView {
             text: text,
+            extension: extension,
+            theme: theme
         }
     }
 }
@@ -46,8 +51,8 @@ impl View for BatView {
 
         let largest_line_len = longest_line(&self.text);
 
-        let syntax = ps.find_syntax_by_extension("md").unwrap();
-        let theme = &ts.themes["base16-ocean.dark"];
+        let syntax = ps.find_syntax_by_extension(&self.extension).unwrap();
+        let theme = &ts.themes[&self.theme];
         let mut h = HighlightLines::new(syntax, theme);
         let background_style = h.highlight_line(" ", &ps);
         printer.with_color(syntect_style_to_cursive_colorstyle(background_style.unwrap()[0].0), |printer| {

@@ -13,7 +13,7 @@ fn main() {
 
 **This is bold**
 *And this is italic*
-And **Now! *some* bold and *italic* text!**".to_owned()));
+And **Now! *some* bold and *italic* text!**".to_owned(), "md".to_string(), None));
 
     siv.add_global_callback('q', |s| s.quit());
 

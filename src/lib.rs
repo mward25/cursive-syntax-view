@@ -22,9 +22,9 @@ impl SyntaxView {
     pub fn new(text: String, extension: String, theme: Option<String>) -> SyntaxView {
         let theme = theme.unwrap_or("base16-ocean.dark".into());
         SyntaxView {
-            text: text,
-            extension: extension,
-            theme: theme,
+            text,
+            extension,
+            theme,
         }
     }
 }

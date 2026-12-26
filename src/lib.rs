@@ -10,6 +10,11 @@ pub struct SyntaxView {
 }
 
 impl SyntaxView {
+   /// Creates a new SyntaxView
+   ///
+   /// * `text`: Text to display
+   /// * `extension`: File extension, determines how the text will be highlighted
+   /// * `theme`: Theme. Pass None for default (base16-ocean.dark)
    pub fn new(text: String, extension: String, theme: Option<String>) -> SyntaxView {
         let theme = theme.unwrap_or("base16-ocean.dark".into());
         SyntaxView {

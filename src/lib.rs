@@ -7,8 +7,13 @@ use syntect::{
 
 pub struct SyntaxView {
     text: String,
-    extension: String,
-    theme: String,
+    // extension: String,
+    // theme: String,
+    // ps: SyntaxSet,
+    // ts: ThemeSet,
+    largest_line: usize,
+    lines: Vec<Vec<(Style, String)>>,
+    background_style: Style 
 }
 
 impl SyntaxView {
@@ -18,11 +23,34 @@ impl SyntaxView {
     /// * `extension`: File extension, determines how the text will be highlighted
     /// * `theme`: Theme. Pass None for default (base16-ocean.dark)
     pub fn new(text: String, extension: String, theme: Option<String>) -> SyntaxView {
+        let ps = SyntaxSet::load_defaults_newlines();
+        let ts = ThemeSet::load_defaults();
         let theme = theme.unwrap_or("base16-ocean.dark".into());
+
+        let syntax: &syntect::parsing::SyntaxReference = ps.find_syntax_by_extension(&extension).unwrap();
+        let hi_theme: &syntect::highlighting::Theme = &ts.themes[&theme];
+        let mut h = HighlightLines::new(syntax, hi_theme);
+
+        let mut lines: Vec<Vec<(Style, String)>> = Vec::new();
+        for line in text.lines() {
+            let hi_line: Vec<(Style, &str)> = h.highlight_line(line, &ps).unwrap();
+            let mut final_hi:  Vec<(Style, String)> = vec![];
+            for line in hi_line {
+                final_hi.push((line.0, line.1.to_string()));
+            }
+            lines.push(final_hi);
+        }
+        let background_style = h.highlight_line(" ", &ps).unwrap()[0].0;
+        let largest_line = longest_line(&text);
         SyntaxView {
             text,
-            extension,
-            theme,
+            // extension,
+            // theme: theme,
+            // ps,
+            // ts,
+            largest_line,
+            lines,
+            background_style: background_style,
         }
     }
 }
@@ -57,39 +85,27 @@ fn syntect_style_to_cursive_colorstyle(style: Style) -> ColorStyle {
 
 impl View for SyntaxView {
     fn draw(&self, printer: &cursive::Printer) {
-        let ps = SyntaxSet::load_defaults_newlines();
-        let ts = ThemeSet::load_defaults();
-
-        let largest_line_len = longest_line(&self.text);
-
-        let syntax = ps.find_syntax_by_extension(&self.extension).unwrap();
-        let theme = &ts.themes[&self.theme];
-        let mut h = HighlightLines::new(syntax, theme);
-        let background_style = h.highlight_line(" ", &ps);
         printer.with_color(
-            syntect_style_to_cursive_colorstyle(background_style.unwrap()[0].0),
+            syntect_style_to_cursive_colorstyle(self.background_style),
             |printer| {
                 printer.print_rect(
                     Rect::from_corners(
                         XY::new(0, 0),
-                        XY::new(printer.output_size.x, printer.output_size.y),
+                        // Just draw a huge rect!
+                        XY::new(1_000_000, 1_000_000),
                     ),
                     " ",
                 );
             },
         );
 
-        for (i, line) in self.text.lines().enumerate() {
-            let ranges: Vec<(Style, &str)> = h.highlight_line(line, &ps).unwrap();
+        for (i, ranges) in self.lines.iter().enumerate() {
             let mut j = 0;
             for (style, hi_line) in ranges {
                 let hi_line = hi_line.trim_end_matches("\n");
-                let style = syntect_style_to_cursive_colorstyle(style);
+                let style = syntect_style_to_cursive_colorstyle(*style);
                 printer.with_color(style, |p| {
                     p.print(XY::new(j, i), hi_line);
-                    for k in (j + hi_line.len())..largest_line_len {
-                        p.print(XY::new(k, i), " ");
-                    }
                 });
                 j += hi_line.len();
             }

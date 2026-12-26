@@ -11,7 +11,6 @@ pub struct SyntaxView {
     // theme: String,
     // ps: SyntaxSet,
     // ts: ThemeSet,
-    largest_line: usize,
     lines: Vec<Vec<(Style, String)>>,
     background_style: Style,
 }
@@ -42,14 +41,12 @@ impl SyntaxView {
             lines.push(final_hi);
         }
         let background_style = h.highlight_line(" ", &ps).unwrap()[0].0;
-        let largest_line = longest_line(&text);
         SyntaxView {
             text,
             // extension,
             // theme: theme,
             // ps,
             // ts,
-            largest_line,
             lines,
             background_style,
         }

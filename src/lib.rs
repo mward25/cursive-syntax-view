@@ -99,8 +99,8 @@ impl View for SyntaxView {
     }
     fn required_size(&mut self, constraint: cursive::Vec2) -> cursive::Vec2 {
         XY::new(
-            min(constraint.x, longest_line(&self.text)),
-            min(constraint.y, self.text.lines().count()),
+            longest_line(&self.text),
+            self.text.lines().count(),
         )
     }
 }

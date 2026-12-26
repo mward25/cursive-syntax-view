@@ -1,34 +1,42 @@
 use std::cmp::min;
 
 use cursive::{Rect, View, XY, theme::ColorStyle};
-use syntect::{easy::HighlightLines, highlighting::{Style, ThemeSet}, parsing::SyntaxSet};
+use syntect::{
+    easy::HighlightLines,
+    highlighting::{Style, ThemeSet},
+    parsing::SyntaxSet,
+};
 
 pub struct SyntaxView {
     text: String,
     extension: String,
-    theme: String
+    theme: String,
 }
 
 impl SyntaxView {
-   /// Creates a new SyntaxView
-   ///
-   /// * `text`: Text to display
-   /// * `extension`: File extension, determines how the text will be highlighted
-   /// * `theme`: Theme. Pass None for default (base16-ocean.dark)
-   pub fn new(text: String, extension: String, theme: Option<String>) -> SyntaxView {
+    /// Creates a new SyntaxView
+    ///
+    /// * `text`: Text to display
+    /// * `extension`: File extension, determines how the text will be highlighted
+    /// * `theme`: Theme. Pass None for default (base16-ocean.dark)
+    pub fn new(text: String, extension: String, theme: Option<String>) -> SyntaxView {
         let theme = theme.unwrap_or("base16-ocean.dark".into());
         SyntaxView {
             text: text,
             extension: extension,
-            theme: theme
+            theme: theme,
         }
     }
 }
 
-fn syntect_color_to_cursive_color(in_color: &syntect::highlighting::Color)  -> cursive::style::Color {
+fn syntect_color_to_cursive_color(
+    in_color: &syntect::highlighting::Color,
+) -> cursive::style::Color {
     cursive::style::Color::Rgb(in_color.r, in_color.g, in_color.b)
 }
-fn syntect_color_to_cursive_color_type(in_color: &syntect::highlighting::Color)  -> cursive::style::ColorType {
+fn syntect_color_to_cursive_color_type(
+    in_color: &syntect::highlighting::Color,
+) -> cursive::style::ColorType {
     cursive::style::ColorType::Color(syntect_color_to_cursive_color(in_color))
 }
 
@@ -45,7 +53,7 @@ fn longest_line(text: &str) -> usize {
 fn syntect_style_to_cursive_colorstyle(style: Style) -> ColorStyle {
     ColorStyle {
         front: syntect_color_to_cursive_color_type(&style.foreground),
-        back: syntect_color_to_cursive_color_type(&style.background)
+        back: syntect_color_to_cursive_color_type(&style.background),
     }
 }
 
@@ -60,13 +68,18 @@ impl View for SyntaxView {
         let theme = &ts.themes[&self.theme];
         let mut h = HighlightLines::new(syntax, theme);
         let background_style = h.highlight_line(" ", &ps);
-        printer.with_color(syntect_style_to_cursive_colorstyle(background_style.unwrap()[0].0), |printer| {
-            printer.print_rect(
-                Rect::from_corners(
-                    XY::new(0, 0), 
-                    XY::new(printer.output_size.x, printer.output_size.y)),
-                " ");
-        });
+        printer.with_color(
+            syntect_style_to_cursive_colorstyle(background_style.unwrap()[0].0),
+            |printer| {
+                printer.print_rect(
+                    Rect::from_corners(
+                        XY::new(0, 0),
+                        XY::new(printer.output_size.x, printer.output_size.y),
+                    ),
+                    " ",
+                );
+            },
+        );
 
         for (i, line) in self.text.lines().enumerate() {
             let ranges: Vec<(Style, &str)> = h.highlight_line(line, &ps).unwrap();
@@ -76,7 +89,7 @@ impl View for SyntaxView {
                 let style = syntect_style_to_cursive_colorstyle(style);
                 printer.with_color(style, |p| {
                     p.print(XY::new(j, i), hi_line);
-                    for k in (j+hi_line.len())..largest_line_len {
+                    for k in (j + hi_line.len())..largest_line_len {
                         p.print(XY::new(k, i), " ");
                     }
                 });
@@ -86,9 +99,8 @@ impl View for SyntaxView {
     }
     fn required_size(&mut self, constraint: cursive::Vec2) -> cursive::Vec2 {
         XY::new(
-            min(constraint.x, longest_line(&self.text)), 
-            min(constraint.y, self.text.lines().count())
+            min(constraint.x, longest_line(&self.text)),
+            min(constraint.y, self.text.lines().count()),
         )
     }
 }
-
